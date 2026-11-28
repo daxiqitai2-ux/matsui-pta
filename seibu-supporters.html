@@ -159,6 +159,16 @@ if(MID){
     return html;
   }
 
+  // ── 冬合宿：日程・枠の切り替え ──
+  function isWinter(){ return !!(event && event.title && event.title.includes('冬合宿')); }
+  const WINTER_HIDE=['1事前準備','8弁当配達 10:30〜','9布団搬入 8/10or11','10布団搬出 8/15'];
+  function applyWinter(root){
+    if(!isWinter()) return;
+    root.querySelectorAll('.time-btn').forEach(b=>{ if(WINTER_HIDE.includes(b.dataset.t)) b.remove(); });
+    const di=root.querySelector('#dateInp');
+    if(di){ di.min='2026-12-26'; di.max='2026-12-29'; di.value='2026-12-26'; }
+  }
+
   // ── Step0：新規 or 修正選択 ──
   function showStep0(){
     selGrade=null;selNum='';selName='';selParent=null;selDates=[];
@@ -169,8 +179,8 @@ if(MID){
         <div style="font-weight:900;font-size:.88rem;margin-bottom:6px;color:#c67c00;">📋 お願い事項</div>
         <div>■ 本部について可能な限り、<span style="font-weight:900;color:#c00;">1人2枠</span>のご協力をお願いいたします。</div>
         <div>■ 食堂の枠は時間が長いため、1枠で2枠分とカウントします。可能な限り、ご協力をお願いします。</div>
-        <div>■ 初日・最終日は、布団の搬入・搬出作業があり、男性のお手伝いがあると助かります。午前中で終わりますが、詳しい時間は布団業者により確定していません。</div>
-        <div>■ 自家用車で来校される方に、買い出しやお弁当の配送をお願いすることがあります。</div>
+        ${isWinter()?'':`<div>■ 初日・最終日は、布団の搬入・搬出作業があり、男性のお手伝いがあると助かります。午前中で終わりますが、詳しい時間は布団業者により確定していません。</div>`}
+        ${isWinter()?'':`<div>■ 自家用車で来校される方に、買い出しやお弁当の配送をお願いすることがあります。</div>`}
         <div>■ 食堂移動は乗り合いでお願いします。</div>
       </div>`;
     body.innerHTML=noticeHtml+`
@@ -299,6 +309,7 @@ if(MID){
       </div>`+
       `<button class="ci-btn" id="saveBtn" style="margin-top:16px;background:var(--main)">💾 この内容で保存する</button>`;
 
+    applyWinter(body);
     $('bb').onclick=()=>showStep0();
     renderDateList();
 
@@ -459,6 +470,7 @@ if(MID){
       </div>`+
       `<button class="ci-btn" id="submitBtn" ${selDates.length===0?'disabled':''}>✅ 登録する（${selDates.length}日分）</button>`;
 
+    applyWinter(body);
     $('bb').onclick=showStep4;
 
     // 削除ボタン

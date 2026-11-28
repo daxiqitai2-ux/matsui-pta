@@ -330,7 +330,7 @@ function renderCalendar(records) {
   let h = '<div class="legend">';
   h += '<div class="legend-item"><div class="legend-dot" style="background:#bfefff;border:1.5px solid #5bc8f5"></div>1年</div>';
   h += '<div class="legend-item"><div class="legend-dot" style="background:#ede9fe;border:1.5px solid #a78bfa"></div>2年</div>';
-  h += '<div class="legend-item"><div class="legend-dot" style="background:#fecaca;border:1.5px solid #f87171"></div>3年</div>';
+  if(WEEK2!==WEEK_WINTER) h += '<div class="legend-item"><div class="legend-dot" style="background:#fecaca;border:1.5px solid #f87171"></div>3年</div>';
   h += '<div class="legend-item" style="font-size:.65rem"><span style="color:#1e3a8a;font-weight:700">文字色：父</span>　<span style="color:#9d174d;font-weight:700">母</span></div>';
   h += '</div>';
   h += '<div class="legend" style="margin-top:-4px">';

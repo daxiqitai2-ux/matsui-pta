@@ -198,7 +198,7 @@ if(MID){
     body.innerHTML=`<div class="ci-lbl">① 学年を選んでください（修正）</div>`+
       `<div class="sel-grid" id="gg"></div>`;
     const gg=$('gg');
-    GRADES.forEach(g=>{
+    GRADES.filter(g=>!(isWinter()&&g==='3年')).forEach(g=>{
       const btn=el('button','sel-btn',g);
       btn.onclick=()=>{selGrade=g;showEditStep2();};
       gg.appendChild(btn);
@@ -359,7 +359,7 @@ if(MID){
       `<div class="ci-lbl">① 学年を選んでください</div>`+
       `<div class="sel-grid" id="gg"></div>`;
     const gg=$('gg');
-    GRADES.forEach(g=>{
+    GRADES.filter(g=>!(isWinter()&&g==='3年')).forEach(g=>{
       const btn=el('button','sel-btn',g);
       btn.onclick=()=>{selGrade=g;showStep2();};
       gg.appendChild(btn);
@@ -676,7 +676,7 @@ else{
     });
     const stats=el('div','stats');
     stats.innerHTML=`<div class="stat"><div class="stat-n" id="total-n">${total}</div><div class="stat-l">合計</div></div>`;
-    ['1年','2年','3年'].forEach(g=>{
+    ['1年','2年','3年'].filter(g=>!((ev.title||'').includes('冬合宿')&&g==='3年')).forEach(g=>{
       const cnt=(byGrade[g]||[0,0]);
       stats.innerHTML+=`<div class="stat"><div class="stat-n" style="font-size:1.2rem">${(cnt[0]||0)+(cnt[1]||0)}</div><div class="stat-l">${g}</div></div>`;
     });

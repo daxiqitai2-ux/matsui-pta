@@ -77,6 +77,21 @@ ul.list li::marker{color:var(--amber);}
 .tip img{width:64px;flex:none;}
 .tip p{position:relative;background:#fff;border:2px solid var(--lime);border-radius:18px;padding:10px 12px;font-size:.82rem;font-weight:700;color:var(--green);}
 .tip p::before{content:"";position:absolute;left:-8px;bottom:12px;border:7px solid transparent;border-right-color:var(--lime);border-left:0;}
+.live{margin-top:14px;}
+.live .card-head{display:flex;justify-content:space-between;align-items:center;}
+.badge{background:var(--sky);color:#1f5a80;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;}
+.lrec{padding:10px 0;border-bottom:1px dashed #f1e3cf;font-size:.84rem;}
+.lrec:last-child{border-bottom:none;}
+.lrec .d{font-size:.72rem;color:var(--muted);font-weight:700;}
+.lrec .n{margin-top:4px;background:#fff8e1;border-radius:10px;padding:6px 10px;font-size:.8rem;}
+.more{display:block;width:100%;margin-top:8px;border:2px solid #f6ead9;background:#fff;border-radius:999px;padding:8px;font-family:inherit;font-weight:700;color:var(--green);cursor:pointer;}
+.cal-wrap{margin-bottom:8px;}
+.cal-wrap .cal-row{margin-bottom:0;}
+.cal-wrap details{margin:4px 6px 0 66px;font-size:.78rem;}
+.cal-wrap summary{cursor:pointer;color:#1f5a80;font-weight:700;list-style:none;}
+.cal-wrap summary::-webkit-details-marker{display:none;}
+.cal-wrap details .lrec{font-size:.8rem;}
+.sync{font-size:.72rem;color:var(--muted);text-align:center;margin:-4px 0 12px;}
 .foot{text-align:center;font-size:.72rem;color:var(--muted);padding:10px 0 24px;}
 </style>
 </head>
@@ -90,6 +105,7 @@ ul.list li::marker{color:var(--amber);}
   <button class="tab" data-tab="words">用語</button>
 </div>
 
+<div class="sync" id="sync" style="margin-top:6px">日誌を読み込み中…</div>
 <!-- はじめに -->
 <div class="pane active" id="pane-home">
   <div class="hero">
@@ -133,12 +149,14 @@ ul.list li::marker{color:var(--amber);}
   <p class="note" style="margin-bottom:10px">オレンジはおおよその時期です。</p>
   <div class="role-grid" id="roleGrid"></div>
   <div class="card" id="roleCard"></div>
+  <div class="card live" id="roleLive"></div>
 </div>
 
 <!-- 申し送り -->
 <div class="pane" id="pane-notes">
   <div class="tip"><img data-mascot src="" alt=""/><p>先輩たちが困ったことだよ。同じところでつまずかないように！</p></div>
   <div class="alert"><small>いちばんの課題</small>人手不足。まついちまつり、スリーデーマーチ、地域のお祭りで手が足りませんでした。来年度は創立50周年です。</div>
+  <div class="card live" id="newNotes" style="margin-top:0"></div>
   <div id="notes"></div>
 </div>
 
@@ -231,7 +249,54 @@ const TERMS=[
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
 
-$('cal').innerHTML=CAL.map(([mo,ev,who,big,cls])=>`<div class="cal-row"><div class="mo ${cls||''}">${mo}</div><div><div class="ev">${big?'<span class="big">山場</span>':''}${esc(ev)}</div><div class="who">担当：${esc(who)}</div></div></div>`).join('');
+// ===== 業務日誌との連動 =====
+const CUTOFF='2026-12-13'; // てびきをまとめた日。これより後の気づきを「新しい気づき」に出す
+const MATCH=[r=>/^会長/.test(r),r=>/^副会長/.test(r),r=>/^会計/.test(r),r=>/広報/.test(r),r=>/人権/.test(r),r=>/サポー/.test(r),r=>/110/.test(r),r=>/^地区委員/.test(r)];
+const CAL_MONTHS=[[3,'prev'],[4],[5],[6],[7],[8],[9],[10],[11],[12],[1,2],[]]; // 最後の3月は前年度末の行と重複するので出さない
+let RECS=null,roleShowAll=false,curRole=0;
+const EMPTY=/^(なし|特になし|特記事項なし|－|-|ー|無し|特に無し)?$/;
+const hasNote=r=>r.note&&!EMPTY.test(String(r.note).trim());
+const roleText=r=>String(r.role||'')+(r.sub?' / '+r.sub:'');
+const recHTML=(r,showRole)=>`<div class="lrec"><div class="d">${esc(r.date||'')}${showRole?'｜'+esc(roleText(r)):''}</div><div>${esc(r.work||'')}</div>${hasNote(r)?`<div class="n">気づき：${esc(r.note)}</div>`:''}</div>`;
+const byNew=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.time||'').localeCompare(String(a.time||''));
+function calLive(i){
+  if(!RECS) return '';
+  const [m1,tag]=CAL_MONTHS[i];const ms=CAL_MONTHS[i].filter(x=>typeof x==='number');
+  const list=RECS.filter(r=>{const m=+String(r.date||'').slice(5,7);return ms.includes(m);}).sort(byNew);
+  if(!list.length) return '';
+  return `<details><summary>▼ 日誌の記録 ${list.length}件</summary>${list.map(r=>recHTML(r,true)).join('')}</details>`;
+}
+function renderRoleLive(i){
+  curRole=i;
+  const box=$('roleLive');
+  if(!RECS){box.innerHTML='<div class="card-head">日誌の記録</div><p class="note">読み込み中…</p>';return;}
+  const list=RECS.filter(r=>MATCH[i](roleText(r))).sort(byNew);
+  const shown=roleShowAll?list:list.slice(0,5);
+  box.innerHTML=`<div class="card-head">日誌の記録<span class="badge">${list.length}件・自動</span></div>`+
+   (list.length?shown.map(r=>recHTML(r,false)).join(''):'<p class="note">この役職の記録はまだありません。</p>')+
+   (list.length>5?`<button class="more" id="moreBtn">${roleShowAll?'閉じる':'すべて見る（'+list.length+'件）'}</button>`:'');
+  const mb=$('moreBtn');if(mb)mb.onclick=()=>{roleShowAll=!roleShowAll;renderRoleLive(curRole);};
+}
+function renderNewNotes(){
+  const box=$('newNotes');
+  if(!RECS){box.innerHTML='<div class="card-head">新しい気づき</div><p class="note">読み込み中…</p>';return;}
+  const list=RECS.filter(r=>hasNote(r)&&String(r.date||'')>CUTOFF).sort(byNew);
+  box.innerHTML=`<div class="card-head">新しい気づき<span class="badge">日誌から自動</span></div>`+
+   (list.length?list.map(r=>recHTML(r,true)).join(''):'<p class="note">てびきをまとめた後（'+CUTOFF.replace(/-/g,'/')+'より後）の気づきは、まだありません。日誌の「気づき」欄に書くと、ここに出ます。</p>');
+}
+renderRoleLive(curRole);renderNewNotes();
+fetch('/api/nisshi/records',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{
+  RECS=Array.isArray(d)?d:[];
+  $('sync').textContent='業務日誌と連動中（記録 '+RECS.length+'件）';
+  renderCal();renderRoleLive(curRole);renderNewNotes();
+}).catch(()=>{
+  $('sync').textContent='日誌を読み込めませんでした（てびきの内容はそのまま見られます）';
+  RECS=[];renderRoleLive(curRole);renderNewNotes();
+});
+
+
+function renderCal(){$('cal').innerHTML=CAL.map(([mo,ev,who,big,cls],i)=>`<div class="cal-wrap"><div class="cal-row"><div class="mo ${cls||''}">${mo}</div><div><div class="ev">${big?'<span class="big">山場</span>':''}${esc(ev)}</div><div class="who">担当：${esc(who)}</div></div></div>${calLive(i)}</div>`).join('');}
+renderCal();
 
 function showRole(i){
   const r=ROLES[i];
@@ -240,6 +305,7 @@ function showRole(i){
   if(r.flow) h+='<div class="flow">'+r.flow.map(([m,t],k)=>`<div class="${k===r.flow.length-1?'last':''}"><span>${m}</span>${esc(t)}</div>`).join('')+'</div>';
   h+=r.jobs.map(([m,t])=>`<div class="job"><span class="m">${m}</span><span>${esc(t)}</span></div>`).join('');
   $('roleCard').innerHTML=h;
+  renderRoleLive(i);
   try{localStorage.setItem('tebiki_role',i);}catch(e){}
 }
 $('roleGrid').innerHTML=ROLES.map((r,i)=>`<button class="role-btn" data-i="${i}">${esc(r.name)}</button>`).join('');

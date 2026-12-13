@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PTA 業務のてびき</title>
+<style>
+:root{
+  --green:#2d6a4f;--forest:#1b4332;--lime:#d8f3dc;
+  --amber:#f4a261;--amber-light:#fff3e0;--amber-ink:#8a4b12;
+  --ink:#1a1a1a;--muted:#6b7280;--bg:#f9fafb;--card:#fff;
+  --radius:14px;--shadow:0 2px 12px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6;}
+.topbar{background:var(--forest);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.topbar h1{font-size:1.05rem;font-weight:700;letter-spacing:.03em;}
+.pill{background:rgba(255,255,255,.18);border-radius:20px;padding:3px 10px;font-size:.72rem;}
+.tab-bar{display:flex;background:#fff;border-bottom:2px solid var(--lime);position:sticky;top:0;z-index:10;}
+.tab{flex:1;padding:12px 4px;text-align:center;font-size:.8rem;font-weight:600;color:var(--muted);border:none;background:none;cursor:pointer;font-family:inherit;}
+.tab.active{color:var(--forest);border-bottom:3px solid var(--forest);}
+.pane{display:none;padding:16px;max-width:540px;margin:0 auto;}
+.pane.active{display:block;}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;}
+.card-head{font-weight:700;font-size:.95rem;margin-bottom:10px;color:var(--forest);}
+.hero{background:var(--green);color:#fff;border-radius:var(--radius);padding:20px;margin-bottom:14px;}
+.hero h2{font-size:1.3rem;margin-bottom:6px;}
+.hero p{font-size:.86rem;opacity:.95;}
+.note{font-size:.78rem;color:var(--muted);}
+.howto{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.howto button{border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;padding:12px 10px;text-align:left;font-family:inherit;cursor:pointer;}
+.howto button:hover{border-color:var(--green);background:var(--lime);}
+.howto b{display:block;font-size:.86rem;color:var(--forest);}
+.howto span{font-size:.74rem;color:var(--muted);}
+.peaks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.peak{background:var(--lime);border-radius:10px;padding:10px;}
+.peak .mo{font-weight:800;color:var(--forest);font-size:1.05rem;}
+.peak .ev{font-size:.76rem;font-weight:600;line-height:1.45;}
+.contact{border:2px solid var(--green);border-radius:var(--radius);padding:14px 16px;font-size:.86rem;background:#fff;}
+.cal-row{display:flex;gap:12px;background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:10px 12px 10px 10px;margin-bottom:8px;align-items:flex-start;}
+.cal-row .mo{flex:none;width:54px;height:40px;border-radius:9px;background:var(--green);color:#fff;font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center;}
+.cal-row .mo.sm{font-size:.74rem;}
+.cal-row .mo.prev{background:#7c8a80;}
+.cal-row .ev{font-size:.84rem;}
+.cal-row .who{font-size:.74rem;color:var(--forest);font-weight:600;margin-top:2px;}
+.big{background:var(--amber-light);color:var(--amber-ink);font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:20px;margin-right:4px;white-space:nowrap;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.role-btn{border:2px solid #e5e7eb;border-radius:10px;padding:10px 8px;font-size:.84rem;font-weight:600;background:#fff;color:var(--ink);cursor:pointer;text-align:center;font-family:inherit;}
+.role-btn:hover{border-color:var(--green);background:var(--lime);}
+.role-btn.selected{border-color:var(--green);background:var(--lime);color:var(--forest);}
+.role-sum{font-size:.8rem;color:var(--muted);margin:-4px 0 12px;}
+.job{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:.86rem;}
+.job:last-child{border-bottom:none;}
+.job .m{flex:none;width:72px;font-size:.72rem;font-weight:700;color:var(--amber-ink);background:var(--amber-light);border-radius:6px;text-align:center;padding:2px 0;height:fit-content;}
+.flow{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+.flow div{display:flex;gap:10px;align-items:center;background:var(--lime);border-radius:8px;padding:8px 10px;font-size:.84rem;font-weight:600;}
+.flow div.last{background:var(--green);color:#fff;}
+.flow span{flex:none;width:58px;font-size:.72rem;color:var(--amber-ink);}
+.flow div.last span{color:#ffe0b3;}
+.alert{background:var(--forest);color:#fff;border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:.88rem;font-weight:600;}
+.alert small{display:block;font-size:.72rem;color:#ffe0b3;margin-bottom:2px;}
+ul.list{padding-left:1.1em;display:flex;flex-direction:column;gap:6px;font-size:.86rem;}
+ul.list li::marker{color:var(--amber);}
+.discuss{background:var(--amber-light);}
+.discuss .card-head{color:var(--amber-ink);}
+.search{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px 14px;font-size:.92rem;font-family:inherit;margin-bottom:12px;outline:none;}
+.search:focus{border-color:var(--green);}
+.term{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:12px 14px;margin-bottom:8px;}
+.term b{color:var(--forest);font-size:.92rem;}
+.term p{font-size:.84rem;margin-top:2px;}
+.foot{text-align:center;font-size:.72rem;color:var(--muted);padding:10px 0 24px;}
+</style>
+</head>
+<body>
+<div class="topbar"><h1>PTA 業務のてびき</h1><span class="pill">令和8年度版</span></div>
+<div class="tab-bar">
+  <button class="tab active" data-tab="home">はじめに</button>
+  <button class="tab" data-tab="cal">カレンダー</button>
+  <button class="tab" data-tab="role">役職</button>
+  <button class="tab" data-tab="notes">申し送り</button>
+  <button class="tab" data-tab="words">用語</button>
+</div>
+
+<!-- はじめに -->
+<div class="pane active" id="pane-home">
+  <div class="hero">
+    <h2>はじめて役員になる人へ</h2>
+    <p>1年の流れと、自分の役割がひと目でわかるてびきです。令和8年度（2026年3月〜12月）の業務日誌 約75件をもとに作りました。</p>
+  </div>
+  <div class="card">
+    <div class="card-head">このてびきの使い方</div>
+    <div class="howto">
+      <button data-go="cal"><b>① カレンダー</b><span>何月に何があるか</span></button>
+      <button data-go="role"><b>② 役職</b><span>自分の役職の仕事</span></button>
+      <button data-go="notes"><b>③ 申し送り</b><span>困ったこと・工夫</span></button>
+      <button data-go="words"><b>④ 用語</b><span>わからない言葉</span></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">1年の大きな山</div>
+    <div class="peaks">
+      <div class="peak"><div class="mo">6月</div><div class="ev">第1回運営委員会</div></div>
+      <div class="peak"><div class="mo">8月</div><div class="ev">まついちまつり</div></div>
+      <div class="peak"><div class="mo">10月</div><div class="ev">運動会</div></div>
+      <div class="peak"><div class="mo">11月</div><div class="ev">スリーデーマーチ<br>教育講演会</div></div>
+      <div class="peak"><div class="mo">12月</div><div class="ev">人権講演会<br>かるた大会</div></div>
+      <div class="peak" style="background:var(--amber-light)"><div class="mo" style="color:var(--amber-ink)">2月</div><div class="ev">第3回運営委員会</div></div>
+    </div>
+  </div>
+  <div class="contact"><b>学校側の窓口は山崎先生です。</b><br>PTAについての連絡・相談・書類の提出は、まず山崎先生へ。</div>
+</div>
+
+<!-- カレンダー -->
+<div class="pane" id="pane-cal">
+  <p class="note" style="margin-bottom:10px">PTAの1年は4月の総会から。3月から始まる準備もあるので、引き継ぎは早めに。<span class="big">山場</span>＝大きな行事</p>
+  <div id="cal"></div>
+</div>
+
+<!-- 役職 -->
+<div class="pane" id="pane-role">
+  <p class="note" style="margin-bottom:10px">自分の役職を選んでください。オレンジはおおよその時期です。</p>
+  <div class="role-grid" id="roleGrid"></div>
+  <div class="card" id="roleCard"></div>
+</div>
+
+<!-- 申し送り -->
+<div class="pane" id="pane-notes">
+  <div class="alert"><small>いちばんの課題</small>人手不足。まついちまつり、スリーデーマーチ、地域のお祭りで手が足りませんでした。来年度は創立50周年です。</div>
+  <div id="notes"></div>
+</div>
+
+<!-- 用語 -->
+<div class="pane" id="pane-words">
+  <input class="search" id="q" type="search" placeholder="言葉をさがす（例：互助会）" aria-label="用語をさがす"/>
+  <div id="terms"></div>
+</div>
+
+<div class="foot">松山第一小学校PTA ／ 業務日誌をもとに作成</div>
+
+<script>
+const CAL=[
+ ['3月','前年度末の準備：広報紙の写真・原稿依頼、子ども会の会議','広報幹事、地区委員',0,'prev'],
+ ['4月','PTA総会、新旧運営委員会（引き継ぎ・担当決め）','全役員',1],
+ ['5月','人権講演会の講師探し、広報紙の編集・入稿、子ども会の協議会','人権幹事、広報幹事、地区委員',0],
+ ['6月','第1回運営委員会、広報紙の校正・発行、PTA会費の集計、教科書展示会の受付、ベルマーク集計、資源回収、子ども110番の作業','副会長、会計幹事、各幹事、地区委員',1],
+ ['7月','市P連理事会、子ども会の研修会、ラジオ体操講習会、地域の夏祭り','会長、地区委員',0],
+ ['8月','まついちまつり、市P連の生涯学習委員会','実行委員、副会長',1],
+ ['9月','第2回運営委員会、地区委員会（かるた大会の係決め）','全役員、地区委員',0],
+ ['10月','運動会（前日準備・当日）、ベルマーク整理、かるた審判講習会、市P連役員研修会、秋祭り','サポーター幹事、副会長、地区委員',1],
+ ['11月','スリーデーマーチ、教育講演会（市P連）、かるた大会の練習・ゼッケン作成','各幹事、副会長、地区委員',1],
+ ['12月','人権講演会、校区かるた大会、市内駅伝大会','人権幹事、地区委員、会長',1],
+ ['1〜2月','第3回運営委員会（2/9 予定）。1月は今年度の記録なし','全役員',0,'sm'],
+ ['3月','サポーターの活動報告書を提出。次年度への引き継ぎ準備','サポーター幹事、全役員',0]
+];
+const ROLES=[
+ {name:'会長',sum:'市P連とのパイプ役。校長と一緒に動く場面が多い',jobs:[
+  ['7・8・10月','市P連の理事会に出席する。校長と一緒に参加。出られないときは後日資料を受け取る'],
+  ['随時','市P連の互助会（保険）や行事の情報を本部に持ち帰る'],
+  ['12月','市内駅伝大会のチームを取りまとめる（今年は保護者1名・教員5名の男女混合で出場）']]},
+ {name:'副会長',sum:'運営委員会の段取りと、市P連の生涯学習委員',jobs:[
+  ['6・9・2月','運営委員会の準備と当日運営：資料準備、会場設営、受付、欠席確認、次回の準備。出欠はQRコードで取る'],
+  ['6月ほか','資源回収とゴミ倉庫の整理。資源回収のお金の書類を受け取り、市へ申請する'],
+  ['8・10月','市P連の生涯学習委員会に出席する'],
+  ['11月','教育講演会の運営（集合、受付、駐車場係、片付け）。スリーデーマーチで鼓笛隊の見守りとPTAののぼり持ち']]},
+ {name:'会計幹事',sum:'お金の出し入れと、教科書展示会の受付',jobs:[
+  ['6月','活動費・互助会の振込（銀行と郵便局）'],
+  ['6月','第1回運営委員会で、各委員会に活動費・学年行事費を配る'],
+  ['6月','前期PTA会費を集計し、監査の確認を受けて銀行に入金する'],
+  ['6月','教科書展示会の会場準備と受付（3回ほど）']]},
+ {name:'広報幹事',sum:'広報紙「広報まついち」を年1回つくる',flow:[
+  ['3月','写真・原稿を依頼'],['4〜5月','レイアウトを考える'],['5月下旬','編集して入稿'],['6月','初校・2校で校正'],['6月末','テトルで発行']],
+  jobs:[['随時','打ち合わせ以外は、LINEとメールでやりとりしながら進める']]},
+ {name:'人権幹事',sum:'人権講演会を企画から当日まで担当',jobs:[
+  ['5月','市役所に相談して講師候補を探し、依頼する。会場は山崎先生と相談'],
+  ['6月','運営委員会で日程と講師を報告する'],
+  ['11月','スリーデーマーチのチェックポイントを手伝う'],
+  ['12月','前日に会場設営。当日は講師に謝礼と菓子を渡す（今年は6年生と保護者が対象）']]},
+ {name:'サポーター幹事',sum:'ベルマークと運動会まわり。サポーターのまとめ役',jobs:[
+  ['4月','新サポーターに説明し担当を決める。名簿づくり、LINE招待、PTA室の案内'],
+  ['6・10月','ベルマーク：集計の1週間前に山崎先生へテトル配信を依頼（文面は会長に確認）。10月は企業・点数ごとに10枚ずつ整理'],
+  ['10月','運動会：前日に駐輪場・立入禁止・遊具禁止の表示、当日は落ち葉掃きの受付、終了後に撤去'],
+  ['11月','落ち葉掃き受付を片付け、名簿の写しをサポーターリーダーへ送る'],
+  ['3月','活動報告書を提出。活動費5,000円はリーダーが管理']]},
+ {name:'110番幹事',sum:'「子ども110番の家」の窓口',jobs:[
+  ['5〜6月','会員募集の手紙を作り、会員名簿を登録・削除する。新しいプレートの手続きを依頼'],
+  ['5〜6月','1年生へ紙芝居の読み聞かせをする']]},
+ {name:'地区委員',sum:'地域・子ども会とPTAをつなぐ。かるた大会の中心',jobs:[
+  ['4月〜','前年度の委員から引き継ぎ、運営委員会に出席（4・6・9・2月）'],
+  ['3・5・7月','子ども会の会議・研修会に出る'],
+  ['6月','子ども110番の家へ手紙を配る。閉店した家は理由を書いて山崎先生へ返す'],
+  ['7・10月','地域の夏祭り・秋祭りを手伝う（はんてんの貸出・返却など）'],
+  ['9〜12月','校区かるた大会：9月に係決め、10月に審判講習会、11/15までに出場者名簿を提出、ゼッケン作成・練習、12月の当日は受付・記録・片付け']]}
+];
+const NOTES=[
+ ['人手・ボランティア',['まついちまつりは実行委員と当日ボランティアが不足。新メンバー募集を早めに始める','スリーデーマーチののぼり持ちは、来年度は人が足りない可能性あり','地域の夏祭りは、接待やはんてん貸出に役員数名の協力が必要']],
+ ['準備・連絡',['人権講演会の講師と前日まで連絡が取れず不安だった。依頼時に電話番号も聞く','講演会の前日準備は全員集まれなかった。前日準備も最初から予定に入れる','スリーデーマーチの中間地点の証明シールが足りるか心配に。多めに用意する','ベルマーク集計のテトル配信は、1週間前までに山崎先生へ依頼']],
+ ['会場・場所',['教育講演会は駐車場の運営に改善が必要（毎年土曜開催、完全ボランティア）','かるた大会の練習場所探しに苦労。他地区との合同練習も検討。次回の大会は体育館の予定','まついちまつりは来年度は体育館を使う予定。送迎の乗り降りは松一小の駐車場','教科書展示会を総合会館で行うなら、教科書の送り先を総合会館にできないか確認']],
+ ['書類・物品',['運営委員会はペーパーレス。資料は事前にPDFで送り、当日はプロジェクターで映す','サポーターの報告書類は3月提出。なくさないよう注意','110番のラベルはPCで作れず手作業に。来年度用は前任者に作成を依頼済み','かるた大会のゼッケンは、前年のものが残っていれば作らなくてよい','駅伝大会は雨の日用にシートがあるとよい']]
+];
+const DISCUSS=['地区委員が新旧運営委員会に出る必要はあるか？（必要性がわからないという声）','子ども会の研修会は、地区委員でなく子ども会の担当者が出ればよいのでは？','市P連で来年度からの互助会加入を検討中。PTAと協賛で学校行事を行えば補償の対象になる可能性あり'];
+const TERMS=[
+ ['運営委員会','本部役員・幹事・地区委員が集まるPTAの会議。年3回（6月・9月・2月）。'],
+ ['新旧運営委員会','4月に前年度と新年度の委員が集まり、引き継ぎをする会議。'],
+ ['市P連','市内の小中学校PTAの連合会。会長が理事会に、副会長が生涯学習委員会に出る。'],
+ ['互助会','市P連の保険のしくみ。PTA活動中のけがなどを補償する。'],
+ ['生涯学習委員会','市P連の委員会の一つ。11月の教育講演会を運営する。'],
+ ['テトル','学校から保護者へ連絡を配信するアプリ。広報紙の発行やお知らせに使う。'],
+ ['市子連・子ども会育成者連絡協議会','市内の子ども会の連合。地区委員が会議や研修会に出る。'],
+ ['子ども110番の家','子どもが困ったときに駆け込める家やお店。110番幹事が会員名簿を管理する。'],
+ ['スリーデーマーチ','11月に市内で開かれるウォーキング大会。PTAはチェックポイントや見守りを手伝う。'],
+ ['校区かるた大会','12月に地区対抗で行う郷土かるたの大会。地区委員が中心に運営する。'],
+ ['ベルマーク','商品についているマークを集め、学校の備品と交換する活動。サポーター幹事が担当。'],
+ ['地区委員長ノート','地区委員が重要事項を書いて引き継ぐノート。']
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+
+$('cal').innerHTML=CAL.map(([mo,ev,who,big,cls])=>`<div class="cal-row"><div class="mo ${cls||''}">${mo}</div><div><div class="ev">${big?'<span class="big">山場</span>':''}${esc(ev)}</div><div class="who">担当：${esc(who)}</div></div></div>`).join('');
+
+function showRole(i){
+  const r=ROLES[i];
+  document.querySelectorAll('.role-btn').forEach((b,j)=>b.classList.toggle('selected',i===j));
+  let h=`<div class="card-head">${esc(r.name)}</div><p class="role-sum">${esc(r.sum)}</p>`;
+  if(r.flow) h+='<div class="flow">'+r.flow.map(([m,t],k)=>`<div class="${k===r.flow.length-1?'last':''}"><span>${m}</span>${esc(t)}</div>`).join('')+'</div>';
+  h+=r.jobs.map(([m,t])=>`<div class="job"><span class="m">${m}</span><span>${esc(t)}</span></div>`).join('');
+  $('roleCard').innerHTML=h;
+  try{localStorage.setItem('tebiki_role',i);}catch(e){}
+}
+$('roleGrid').innerHTML=ROLES.map((r,i)=>`<button class="role-btn" data-i="${i}">${esc(r.name)}</button>`).join('');
+$('roleGrid').addEventListener('click',e=>{const b=e.target.closest('.role-btn');if(b)showRole(+b.dataset.i);});
+let saved=0;try{saved=+(localStorage.getItem('tebiki_role')||0);}catch(e){}
+showRole(ROLES[saved]?saved:0);
+
+$('notes').innerHTML=NOTES.map(([t,items])=>`<div class="card"><div class="card-head">${esc(t)}</div><ul class="list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')
+ +`<div class="card discuss"><div class="card-head">役員会で話し合いたいこと</div><ul class="list">${DISCUSS.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+
+function renderTerms(q){
+  const list=TERMS.filter(([t,d])=>!q||t.includes(q)||d.includes(q));
+  $('terms').innerHTML=list.length?list.map(([t,d])=>`<div class="term"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join(''):'<p class="note">見つかりませんでした。</p>';
+}
+renderTerms('');
+$('q').addEventListener('input',e=>renderTerms(e.target.value.trim()));
+
+function go(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+tab));
+  window.scrollTo(0,0);
+  if(location.hash!=='#'+tab) history.replaceState(null,'','#'+tab);
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+const h=location.hash.slice(1);if(['home','cal','role','notes','words'].includes(h))go(h);
+</script>
+</body>
+</html>

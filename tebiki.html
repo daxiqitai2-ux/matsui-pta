@@ -281,7 +281,7 @@ const $=id=>document.getElementById(id);
 // ===== 業務日誌との連動 =====
 const CUTOFF='2026-12-13'; // てびきをまとめた日。これより後の気づきを「新しい気づき」に出す
 const MATCH=[r=>/^会長/.test(r),r=>/^副会長/.test(r),r=>/^監事/.test(r),r=>/^会計/.test(r),r=>/広報/.test(r),r=>/人権/.test(r)&&!/給食/.test(r),r=>/給食/.test(r),r=>/サポー/.test(r),r=>/110/.test(r),r=>/^地区委員/.test(r),r=>/^学年委員/.test(r),r=>/^市子連/.test(r),r=>/まついちまつり/.test(r),(t,r)=>/スリーデー/.test(t)||THREEDAY.test(String(r.work||'')+' '+String(r.note||''))];
-const THREEDAY=/スリーデ|3デー|３デー|スリ－デ|チェックポイント/;
+const THREEDAY=/スリーデ|スリ－デ|3デー|３デー|3DAY|３DAY|スリーデイ|マーチ|チェックポイント|ﾁｪｯｸﾎﾟｲﾝﾄ|\bCP\b|ＣＰ|中間地点|証明シール|ウォーキング大会/i;
 const CAL_MONTHS=[[3,'prev'],[4],[5],[6],[7],[8],[9],[10],[11],[12],[1,2],[]]; // 最後の3月は前年度末の行と重複するので出さない
 let RECS=null,roleShowAll=false,curRole=0;
 const EMPTY=/^(なし|特になし|特記事項なし|－|-|ー|無し|特に無し)?$/;
